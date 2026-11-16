@@ -417,7 +417,7 @@ git commit -m "feat: add XcodeGen project and target language list"
 
 `docs/` is staged here because the plan and spec were revised in this step.
 
-- [ ] **Action 10: Write the failing `SourceLanguageDetector` tests**
+- [x] **Action 10: Write the failing `SourceLanguageDetector` tests**
 
 `CopyCopyGoTests/SourceLanguageDetectorTests.swift`:
 
@@ -443,7 +443,7 @@ final class SourceLanguageDetectorTests: XCTestCase {
 Run: `xcodegen generate`, then the test command with `-only-testing:CopyCopyGoTests/SourceLanguageDetectorTests`.
 Expected: FAIL with `cannot find 'SourceLanguageDetector' in scope`.
 
-- [ ] **Action 11: Implement `SourceLanguageDetector`**
+- [x] **Action 11: Implement `SourceLanguageDetector`**
 
 `CopyCopyGo/Translation/SourceLanguageDetector.swift`:
 
@@ -466,7 +466,7 @@ Expected: PASS. If only `testReturnsNilWhenThereIsNoLanguage` fails because
 `NLLanguageRecognizer` guesses a language for `"12345"`, change that input to
 `""` and rerun.
 
-- [ ] **Action 12: Write the failing `EngineURL` tests**
+- [x] **Action 12: Write the failing `EngineURL` tests**
 
 `CopyCopyGoTests/EngineURLTests.swift`:
 
@@ -576,7 +576,7 @@ the expected URL.
 Run: `xcodegen generate`, then the test command with `-only-testing:CopyCopyGoTests/EngineURLTests`.
 Expected: FAIL with `cannot find 'EngineURL' in scope`.
 
-- [ ] **Action 13: Implement `EngineURL`**
+- [x] **Action 13: Implement `EngineURL`**
 
 `CopyCopyGo/Translation/EngineURL.swift`:
 
@@ -611,12 +611,12 @@ private extension CharacterSet {
 }
 ```
 
-- [ ] **Action 14: Run all tests and make sure they pass**
+- [x] **Action 14: Run all tests and make sure they pass**
 
 Run: `xcodegen generate`, then the full test command from the overview.
 Expected: PASS, exit 0, no warnings.
 
-- [ ] **Action 15: Commit**
+- [x] **Action 15: Commit**
 
 ```bash
 git add CopyCopyGo/Translation/SourceLanguageDetector.swift CopyCopyGo/Translation/EngineURL.swift CopyCopyGoTests/SourceLanguageDetectorTests.swift CopyCopyGoTests/EngineURLTests.swift
@@ -625,7 +625,7 @@ git commit -m "feat: build Google and DeepL translator URLs"
 
 ## Wrap-Up
 
-- [ ] Check this step off in the Steps list of `step-000-overview.md`
+- [x] Check this step off in the Steps list of `step-000-overview.md`
 - [ ] Only if something could not be finished: record it in
       `step-999-leftovers.md` per the overview's Leftovers Protocol
-- [ ] Commit the check-off (and any leftovers entry), per the overview's Workflow section
+- [x] Commit the check-off (and any leftovers entry), per the overview's Workflow section

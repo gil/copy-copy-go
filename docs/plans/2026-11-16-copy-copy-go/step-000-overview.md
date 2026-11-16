@@ -77,7 +77,7 @@ With `-quiet`, a passing run prints little and exits 0. A failing run prints
 
 ## Steps
 
-- [ ] `step-001-project-and-engine-urls.md`: XcodeGen project, `Engine`, `TargetLanguage`, `SourceLanguageDetector`, `EngineURL`, with tests
+- [x] `step-001-project-and-engine-urls.md`: XcodeGen project, `Engine`, `TargetLanguage`, `SourceLanguageDetector`, `EngineURL`, with tests
 - [ ] `step-002-double-copy-detection.md`: `DoubleCopyDetector` with tests, and `ClipboardWatcher`
 - [ ] `step-003-settings-and-store.md`: `Settings` and `TranslationStore`, with tests
 - [ ] `step-004-native-tab.md`: `NativeTab` view and `NativeTranslationState`, with tests
