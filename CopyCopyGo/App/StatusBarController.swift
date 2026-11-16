@@ -7,6 +7,10 @@ final class StatusBarController: NSObject {
     private let popover = NSPopover()
     private var outsideClickMonitor: Any?
 
+    var isBusy = false {
+        didSet { updateIcon() }
+    }
+
     init(content: some View) {
         super.init()
         popover.behavior = .transient
@@ -15,8 +19,8 @@ final class StatusBarController: NSObject {
         hostingController.sizingOptions = .preferredContentSize
         popover.contentViewController = hostingController
 
+        updateIcon()
         if let button = statusItem.button {
-            button.image = NSImage(systemSymbolName: "character.bubble", accessibilityDescription: "Copy Copy Go")
             button.target = self
             button.action = #selector(togglePopover)
         }
@@ -27,6 +31,17 @@ final class StatusBarController: NSObject {
         NSApp.activate()
         popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
         popover.contentViewController?.view.window?.makeKey()
+    }
+
+    func close() {
+        popover.performClose(nil)
+    }
+
+    private func updateIcon() {
+        statusItem.button?.image = NSImage(
+            systemSymbolName: isBusy ? "hourglass" : "character.bubble",
+            accessibilityDescription: "Copy Copy Go"
+        )
     }
 
     @objc private func togglePopover() {

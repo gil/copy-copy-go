@@ -14,14 +14,40 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        let statusBar = StatusBarController(content: PopoverView(store: store, settings: settings))
-        let clipboardWatcher = ClipboardWatcher { [store] text in
-            store.receive(text: text)
-            statusBar.show()
+        let popoverView = PopoverView(store: store, settings: settings) { [weak self] in
+            self?.translateScreenSelection()
+        }
+        let statusBar = StatusBarController(content: popoverView)
+        let clipboardWatcher = ClipboardWatcher { [weak self] text in
+            self?.show(text: text)
         }
         clipboardWatcher.start()
 
         self.statusBar = statusBar
         self.clipboardWatcher = clipboardWatcher
+    }
+
+    private func show(text: String) {
+        store.receive(text: text)
+        statusBar?.show()
+    }
+
+    private func translateScreenSelection() {
+        guard let statusBar, !statusBar.isBusy else { return }
+        statusBar.close()
+        statusBar.isBusy = true
+        Task {
+            defer { statusBar.isBusy = false }
+            do {
+                guard let text = try await ScreenTextCapture.captureText() else { return }
+                if text.isEmpty {
+                    NSSound.beep()
+                } else {
+                    show(text: text)
+                }
+            } catch {
+                NSSound.beep()
+            }
+        }
     }
 }

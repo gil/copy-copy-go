@@ -6,6 +6,7 @@ struct PopoverView: View {
 
     @Bindable var store: TranslationStore
     let settings: Settings
+    let onCaptureScreen: () -> Void
 
     @State private var isShowingSettings = false
 
@@ -32,6 +33,12 @@ struct PopoverView: View {
             .labelsHidden()
             // The segmented control keeps stale segment widths when the segment count changes.
             .id(store.availableEngines)
+
+            Button(action: onCaptureScreen) {
+                Image(systemName: "text.viewfinder")
+            }
+            .buttonStyle(.borderless)
+            .help("Translate text on screen")
 
             Button {
                 isShowingSettings = true
@@ -67,7 +74,7 @@ struct PopoverView: View {
             }
             .id(store.generation)
         } else {
-            Text("Copy text twice to translate.")
+            Text("Copy text twice, or pick text on screen, to translate.")
                 .foregroundStyle(.secondary)
         }
     }
