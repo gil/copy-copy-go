@@ -2,8 +2,6 @@ import AppKit
 import SwiftUI
 
 struct PopoverView: View {
-    static let contentSize = CGSize(width: 375, height: 667)
-
     @Bindable var store: TranslationStore
     let settings: Settings
     let onCaptureScreen: () -> Void
@@ -15,7 +13,7 @@ struct PopoverView: View {
             header
             Divider()
             content
-                .frame(width: Self.contentSize.width, height: Self.contentSize.height)
+                .frame(width: settings.popoverSize.contentSize.width, height: settings.popoverSize.contentSize.height)
         }
         .sheet(isPresented: $isShowingSettings) {
             SettingsView(settings: settings)

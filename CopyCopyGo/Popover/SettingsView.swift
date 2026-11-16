@@ -16,6 +16,11 @@ struct SettingsView: View {
                     Text(language.name).tag(language)
                 }
             }
+            Picker("Popup size", selection: $settings.popoverSize) {
+                ForEach(PopoverSize.allCases) { size in
+                    Text(size.title).tag(size)
+                }
+            }
         }
         .formStyle(.grouped)
         .frame(width: 320)
