@@ -5,10 +5,12 @@ import SwiftUI
 final class StatusBarController: NSObject {
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
     private let popover = NSPopover()
+    private var outsideClickMonitor: Any?
 
     init(content: some View) {
         super.init()
         popover.behavior = .transient
+        popover.delegate = self
         let hostingController = NSHostingController(rootView: content)
         hostingController.sizingOptions = .preferredContentSize
         popover.contentViewController = hostingController
@@ -33,5 +35,21 @@ final class StatusBarController: NSObject {
         } else {
             show()
         }
+    }
+}
+
+extension StatusBarController: NSPopoverDelegate {
+    // `.transient` alone stops closing on outside clicks after the settings sheet has been shown.
+    func popoverDidShow(_ notification: Notification) {
+        outsideClickMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
+            MainActor.assumeIsolated { self?.popover.performClose(nil) }
+        }
+    }
+
+    func popoverDidClose(_ notification: Notification) {
+        if let outsideClickMonitor {
+            NSEvent.removeMonitor(outsideClickMonitor)
+        }
+        outsideClickMonitor = nil
     }
 }
