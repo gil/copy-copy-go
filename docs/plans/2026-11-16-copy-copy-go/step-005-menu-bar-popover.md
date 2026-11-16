@@ -59,7 +59,7 @@
 
 ## Actions
 
-- [ ] **Action 1: Implement `WebTab`**
+- [x] **Action 1: Implement `WebTab`**
 
 No unit test: the page content is out of our control. Checked by hand in Action 7.
 
@@ -148,7 +148,7 @@ Google and DeepL). It is not a real failure, so it is skipped.
 until a new text arrives. A new text rebuilds the view through
 `TranslationStore.generation`, and Retry rebuilds it through `attempt`.
 
-- [ ] **Action 2: Implement `SettingsView`**
+- [x] **Action 2: Implement `SettingsView`**
 
 `CopyCopyGo/Popover/SettingsView.swift`:
 
@@ -183,7 +183,7 @@ struct SettingsView: View {
 }
 ```
 
-- [ ] **Action 3: Implement `PopoverView`**
+- [x] **Action 3: Implement `PopoverView`**
 
 `CopyCopyGo/Popover/PopoverView.swift`:
 
@@ -280,7 +280,7 @@ struct PopoverView: View {
 }
 ```
 
-- [ ] **Action 4: Implement `StatusBarController`**
+- [x] **Action 4: Implement `StatusBarController`**
 
 `CopyCopyGo/App/StatusBarController.swift`:
 
@@ -325,7 +325,7 @@ final class StatusBarController: NSObject {
 `NSApp.activate()` is needed because an agent app is never active on its own.
 Without it, Esc and click-outside do not close the popover.
 
-- [ ] **Action 5: Wire everything in `AppDelegate`**
+- [x] **Action 5: Wire everything in `AppDelegate`**
 
 Replace the whole content of `CopyCopyGo/App/AppDelegate.swift`:
 
@@ -359,12 +359,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 }
 ```
 
-- [ ] **Action 6: Build and run all tests**
+- [x] **Action 6: Build and run all tests**
 
 Run: `xcodegen generate`, then the build command, then the full test command from the overview.
 Expected: both exit 0, no warnings.
 
-- [ ] **Action 7: Run the manual checks with the user**
+- [x] **Action 7: Run the manual checks with the user**
 
 Launch: `open build/Build/Products/Debug/CopyCopyGo.app`
 
@@ -443,7 +443,7 @@ For any other failed check: fix it if the cause is in this app's code, rebuild,
 and ask the user to recheck. If the cause is outside the app (a site change, a
 macOS bug), record it in `step-999-leftovers.md`.
 
-- [ ] **Action 8: Commit**
+- [x] **Action 8: Commit**
 
 ```bash
 git add CopyCopyGo/Popover/WebTab.swift CopyCopyGo/Popover/SettingsView.swift CopyCopyGo/Popover/PopoverView.swift CopyCopyGo/App/StatusBarController.swift CopyCopyGo/App/AppDelegate.swift
@@ -452,7 +452,7 @@ git commit -m "feat: show translations in a menu bar popover"
 
 ## Wrap-Up
 
-- [ ] Check this step off in the Steps list of `step-000-overview.md`
-- [ ] Only if something could not be finished: record it in
+- [x] Check this step off in the Steps list of `step-000-overview.md`
+- [x] Only if something could not be finished: record it in
       `step-999-leftovers.md` per the overview's Leftovers Protocol
-- [ ] Commit the check-off (and any leftovers entry), per the overview's Workflow section
+- [x] Commit the check-off (and any leftovers entry), per the overview's Workflow section
