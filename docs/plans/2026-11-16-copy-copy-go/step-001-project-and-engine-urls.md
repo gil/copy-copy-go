@@ -74,7 +74,7 @@ running `brew install xcodegen`.
 ```yaml
 name: CopyCopyGo
 options:
-  bundleIdPrefix: com.andregil
+  bundleIdPrefix: net.andregil
   deploymentTarget:
     macOS: "26.0"
 settings:
@@ -92,7 +92,7 @@ targets:
     settings:
       base:
         PRODUCT_NAME: CopyCopyGo
-        PRODUCT_BUNDLE_IDENTIFIER: com.andregil.CopyCopyGo
+        PRODUCT_BUNDLE_IDENTIFIER: net.andregil.CopyCopyGo
         INFOPLIST_KEY_LSUIElement: YES
         INFOPLIST_KEY_CFBundleDisplayName: Copy Copy Go
         MARKETING_VERSION: "1.0"
@@ -106,7 +106,7 @@ targets:
       - target: CopyCopyGo
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.andregil.CopyCopyGoTests
+        PRODUCT_BUNDLE_IDENTIFIER: net.andregil.CopyCopyGoTests
 schemes:
   CopyCopyGo:
     build:
