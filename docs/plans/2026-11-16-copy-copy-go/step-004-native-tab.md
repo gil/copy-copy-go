@@ -54,7 +54,7 @@ installed, then hands over a session.
 
 ## Actions
 
-- [ ] **Action 1: Write the failing tests**
+- [x] **Action 1: Write the failing tests**
 
 `CopyCopyGoTests/NativeTranslationStateTests.swift`:
 
@@ -87,12 +87,12 @@ final class NativeTranslationStateTests: XCTestCase {
 }
 ```
 
-- [ ] **Action 2: Run the tests to make sure they fail**
+- [x] **Action 2: Run the tests to make sure they fail**
 
 Run: `xcodegen generate`, then the test command from the overview with `-only-testing:CopyCopyGoTests/NativeTranslationStateTests`.
 Expected: FAIL with `cannot find 'NativeTranslationState' in scope`.
 
-- [ ] **Action 3: Implement `NativeTranslationState`**
+- [x] **Action 3: Implement `NativeTranslationState`**
 
 `CopyCopyGo/Popover/NativeTranslationState.swift`:
 
@@ -122,12 +122,12 @@ enum NativeTranslationState: Equatable {
 }
 ```
 
-- [ ] **Action 4: Run the tests and make sure they pass**
+- [x] **Action 4: Run the tests and make sure they pass**
 
 Run: the test command with `-only-testing:CopyCopyGoTests/NativeTranslationStateTests`.
 Expected: PASS, exit 0, no warnings.
 
-- [ ] **Action 5: Commit**
+- [x] **Action 5: Commit**
 
 ```bash
 git add CopyCopyGo/Popover/NativeTranslationState.swift CopyCopyGoTests/NativeTranslationStateTests.swift
