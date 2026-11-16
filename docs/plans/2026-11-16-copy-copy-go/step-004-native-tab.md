@@ -134,7 +134,7 @@ git add CopyCopyGo/Popover/NativeTranslationState.swift CopyCopyGoTests/NativeTr
 git commit -m "feat: model the native translation states"
 ```
 
-- [ ] **Action 6: Implement `NativeTab`**
+- [x] **Action 6: Implement `NativeTab`**
 
 `CopyCopyGo/Popover/NativeTab.swift`:
 
@@ -204,7 +204,7 @@ struct NativeTab: View {
 }
 ```
 
-- [ ] **Action 7: Build and run all tests**
+- [x] **Action 7: Build and run all tests**
 
 Run: `xcodegen generate`, then the build command, then the full test command from the overview.
 Expected: both exit 0, no warnings.
@@ -215,7 +215,7 @@ If Swift 6 reports a data race error about sending `session` (the
 `NativeTab.swift` only, then rebuild. Do not add `@unchecked Sendable` or
 `nonisolated(unsafe)`.
 
-- [ ] **Action 8: Commit**
+- [x] **Action 8: Commit**
 
 ```bash
 git add CopyCopyGo/Popover/NativeTab.swift
@@ -224,7 +224,7 @@ git commit -m "feat: translate on device in the macOS tab"
 
 ## Wrap-Up
 
-- [ ] Check this step off in the Steps list of `step-000-overview.md`
+- [x] Check this step off in the Steps list of `step-000-overview.md`
 - [ ] Only if something could not be finished: record it in
       `step-999-leftovers.md` per the overview's Leftovers Protocol
-- [ ] Commit the check-off (and any leftovers entry), per the overview's Workflow section
+- [x] Commit the check-off (and any leftovers entry), per the overview's Workflow section

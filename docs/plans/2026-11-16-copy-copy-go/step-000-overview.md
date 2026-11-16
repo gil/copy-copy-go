@@ -80,7 +80,7 @@ With `-quiet`, a passing run prints little and exits 0. A failing run prints
 - [x] `step-001-project-and-engine-urls.md`: XcodeGen project, `Engine`, `TargetLanguage`, `SourceLanguageDetector`, `EngineURL`, with tests
 - [x] `step-002-double-copy-detection.md`: `DoubleCopyDetector` with tests, and `ClipboardWatcher`
 - [x] `step-003-settings-and-store.md`: `Settings` and `TranslationStore`, with tests
-- [ ] `step-004-native-tab.md`: `NativeTab` view and `NativeTranslationState`, with tests
+- [x] `step-004-native-tab.md`: `NativeTab` view and `NativeTranslationState`, with tests
 - [ ] `step-005-menu-bar-popover.md`: status item, popover, web tabs, settings sheet, quit button, app wiring, manual checks
 
 Step 001 comes first. Steps 002, 003 and 004 each depend only on 001 and can
