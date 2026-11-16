@@ -71,7 +71,7 @@ fine: names in the current module win over imported ones.
 
 ## Actions
 
-- [ ] **Action 1: Write the test helper and the failing `Settings` tests**
+- [x] **Action 1: Write the test helper and the failing `Settings` tests**
 
 `CopyCopyGoTests/TemporaryDefaults.swift`:
 
@@ -134,12 +134,12 @@ final class SettingsTests: XCTestCase {
 }
 ```
 
-- [ ] **Action 2: Run the tests to make sure they fail**
+- [x] **Action 2: Run the tests to make sure they fail**
 
 Run: `xcodegen generate`, then the test command from the overview with `-only-testing:CopyCopyGoTests/SettingsTests`.
 Expected: FAIL with `cannot find 'Settings' in scope` (or an error that `Settings` has no initializer `init(defaults:preferredLanguages:)`).
 
-- [ ] **Action 3: Implement `Settings`**
+- [x] **Action 3: Implement `Settings`**
 
 `CopyCopyGo/Translation/Settings.swift`:
 
@@ -174,19 +174,19 @@ final class Settings {
 }
 ```
 
-- [ ] **Action 4: Run the tests and make sure they pass**
+- [x] **Action 4: Run the tests and make sure they pass**
 
 Run: the test command with `-only-testing:CopyCopyGoTests/SettingsTests`.
 Expected: PASS, exit 0, no warnings.
 
-- [ ] **Action 5: Commit**
+- [x] **Action 5: Commit**
 
 ```bash
 git add CopyCopyGo/Translation/Settings.swift CopyCopyGoTests/TemporaryDefaults.swift CopyCopyGoTests/SettingsTests.swift
 git commit -m "feat: store preferred engine and target language"
 ```
 
-- [ ] **Action 6: Write the failing `TranslationStore` tests**
+- [x] **Action 6: Write the failing `TranslationStore` tests**
 
 `CopyCopyGoTests/TranslationStoreTests.swift`:
 
@@ -320,12 +320,12 @@ final class TranslationStoreTests: XCTestCase {
 }
 ```
 
-- [ ] **Action 7: Run the tests to make sure they fail**
+- [x] **Action 7: Run the tests to make sure they fail**
 
 Run: `xcodegen generate`, then the test command with `-only-testing:CopyCopyGoTests/TranslationStoreTests`.
 Expected: FAIL with `cannot find 'TranslationStore' in scope`.
 
-- [ ] **Action 8: Implement `TranslationStore`**
+- [x] **Action 8: Implement `TranslationStore`**
 
 `CopyCopyGo/Translation/TranslationStore.swift`:
 
@@ -379,12 +379,12 @@ not change, so `receive(text:)` ends with exactly the starting engine loaded.
 `target.engines` is never empty (step 1 tests that), so the `?? preferred`
 never runs.
 
-- [ ] **Action 9: Run all tests and make sure they pass**
+- [x] **Action 9: Run all tests and make sure they pass**
 
 Run: `xcodegen generate`, then the full test command from the overview.
 Expected: PASS, exit 0, no warnings.
 
-- [ ] **Action 10: Commit**
+- [x] **Action 10: Commit**
 
 ```bash
 git add CopyCopyGo/Translation/TranslationStore.swift CopyCopyGoTests/TranslationStoreTests.swift
@@ -393,7 +393,7 @@ git commit -m "feat: track current text, active tab and loaded tabs"
 
 ## Wrap-Up
 
-- [ ] Check this step off in the Steps list of `step-000-overview.md`
+- [x] Check this step off in the Steps list of `step-000-overview.md`
 - [ ] Only if something could not be finished: record it in
       `step-999-leftovers.md` per the overview's Leftovers Protocol
-- [ ] Commit the check-off (and any leftovers entry), per the overview's Workflow section
+- [x] Commit the check-off (and any leftovers entry), per the overview's Workflow section
