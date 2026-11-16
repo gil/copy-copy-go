@@ -22,7 +22,6 @@
 **Interfaces:**
 
 - Consumes (from step 1, in `CopyCopyGo/Translation/`):
-  - `enum TargetLanguage` with `var appleLanguage: Locale.Language` and a case `german`.
   - `enum SourceLanguageDetector { static func detect(_ text: String) -> Locale.Language? }`
     (wraps `NLLanguageRecognizer`, returns `nil` when undetermined).
 - Produces:
@@ -30,9 +29,10 @@
     `preparing, translating, translated(String), couldNotDetect, notSupported, failed(String)`,
     `var statusMessage: String?`, and
     `static func afterAvailabilityCheck(_ status: LanguageAvailability.Status) -> NativeTranslationState`.
-  - `struct NativeTab: View` with `init(text: String, target: TargetLanguage)`.
+  - `struct NativeTab: View` with `init(text: String, target: Locale.Language)`.
     It fills whatever frame its parent gives it. Step 5 places it in the
-    375×667 content area.
+    375×667 content area, and only for targets that have an Apple language
+    (`TargetLanguage.appleLanguage` is optional).
 
 ## Behaviour (from the spec)
 
@@ -144,7 +144,7 @@ import Translation
 
 struct NativeTab: View {
     let text: String
-    let target: TargetLanguage
+    let target: Locale.Language
 
     @State private var state = NativeTranslationState.preparing
     @State private var configuration: TranslationSession.Configuration?
@@ -182,10 +182,10 @@ struct NativeTab: View {
             state = .couldNotDetect
             return
         }
-        let status = await LanguageAvailability().status(from: source, to: target.appleLanguage)
+        let status = await LanguageAvailability().status(from: source, to: target)
         state = .afterAvailabilityCheck(status)
         if state == .translating {
-            configuration = TranslationSession.Configuration(source: source, target: target.appleLanguage)
+            configuration = TranslationSession.Configuration(source: source, target: target)
         }
     }
 
@@ -199,7 +199,7 @@ struct NativeTab: View {
 }
 
 #Preview {
-    NativeTab(text: "Good morning, how are you today?", target: .german)
+    NativeTab(text: "Good morning, how are you today?", target: Locale.Language(identifier: "de"))
         .frame(width: 375, height: 667)
 }
 ```

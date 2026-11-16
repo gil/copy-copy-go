@@ -25,9 +25,14 @@
 
 - Consumes (from step 1, in `CopyCopyGo/Translation/`):
   - `enum Engine: String, CaseIterable, Identifiable, Sendable { case google, deepL, macOS }`
-  - `enum TargetLanguage: String, CaseIterable, Identifiable, Sendable` with cases including `english`, `french`, `german`, `japanese`, and
+  - `struct TargetLanguage: Hashable, Identifiable, Sendable` with
+    `let id: String` (BCP 47 tag, e.g. `fr`, `ja`, `en-US`, `sw`, `an`),
+    `init?(id: String)`, `static let english` (`en-US`),
+    `var engines: [Engine]` (engines that can translate into it, in `Engine.allCases` order, never empty),
+    `func supports(_ engine: Engine) -> Bool`, and
     `static func systemDefault(preferredLanguages: [String] = Locale.preferredLanguages) -> TargetLanguage`
     (first preferred language if it is in the list, otherwise `.english`).
+    `en-US` supports all three engines. Swahili (`sw`) has no macOS. Aragonese (`an`) has only DeepL.
 - Produces:
   - `@MainActor @Observable final class Settings` with
     `init(defaults: UserDefaults = .standard, preferredLanguages: [String] = Locale.preferredLanguages)`,
@@ -37,6 +42,8 @@
   - `@MainActor @Observable final class TranslationStore` with
     `init(settings: Settings)`,
     `private(set) var text: String?`,
+    `private(set) var target: TargetLanguage` (the target for the current text),
+    `var availableEngines: [Engine]` (the engines of `target`),
     `var activeEngine: Engine`,
     `private(set) var loadedEngines: Set<Engine>`,
     `private(set) var generation: Int`, and
@@ -46,6 +53,12 @@
 
 - On a new text: the text becomes the current text, the active tab is set to
   the preferred engine, and all previously loaded tabs are discarded.
+- Tabs exist only for engines that can translate into the target. If the
+  preferred engine can't, the active tab is the first one that can, in the
+  order Google, DeepL, macOS.
+- The target is taken from `Settings` when a new text arrives and kept for
+  that text. Changing the target in settings applies from the next text, so
+  every tab of one text uses the same target.
 - Only the active tab loads. Other tabs load the first time they are selected
   for the current text. A loaded tab stays loaded until a new text arrives.
 - Reopening the popover from the icon does not touch the store, so text,
@@ -87,12 +100,12 @@ final class SettingsTests: XCTestCase {
     func testDefaultsToGoogleAndSystemLanguage() {
         let settings = Settings(defaults: makeTemporaryDefaults(), preferredLanguages: ["fr-FR"])
         XCTAssertEqual(settings.preferredEngine, .google)
-        XCTAssertEqual(settings.targetLanguage, .french)
+        XCTAssertEqual(settings.targetLanguage.id, "fr")
     }
 
     @MainActor
     func testDefaultsToEnglishWhenSystemLanguageIsNotListed() {
-        let settings = Settings(defaults: makeTemporaryDefaults(), preferredLanguages: ["is-IS"])
+        let settings = Settings(defaults: makeTemporaryDefaults(), preferredLanguages: ["kw-GB"])
         XCTAssertEqual(settings.targetLanguage, .english)
     }
 
@@ -101,11 +114,11 @@ final class SettingsTests: XCTestCase {
         let defaults = makeTemporaryDefaults()
         let settings = Settings(defaults: defaults, preferredLanguages: ["fr-FR"])
         settings.preferredEngine = .deepL
-        settings.targetLanguage = .japanese
+        settings.targetLanguage = TargetLanguage(id: "ja")!
 
         let reloaded = Settings(defaults: defaults, preferredLanguages: ["fr-FR"])
         XCTAssertEqual(reloaded.preferredEngine, .deepL)
-        XCTAssertEqual(reloaded.targetLanguage, .japanese)
+        XCTAssertEqual(reloaded.targetLanguage.id, "ja")
     }
 
     @MainActor
@@ -116,7 +129,7 @@ final class SettingsTests: XCTestCase {
 
         let settings = Settings(defaults: defaults, preferredLanguages: ["de-DE"])
         XCTAssertEqual(settings.preferredEngine, .google)
-        XCTAssertEqual(settings.targetLanguage, .german)
+        XCTAssertEqual(settings.targetLanguage.id, "de")
     }
 }
 ```
@@ -149,13 +162,13 @@ final class Settings {
     }
 
     var targetLanguage: TargetLanguage {
-        didSet { defaults.set(targetLanguage.rawValue, forKey: Key.targetLanguage) }
+        didSet { defaults.set(targetLanguage.id, forKey: Key.targetLanguage) }
     }
 
     init(defaults: UserDefaults = .standard, preferredLanguages: [String] = Locale.preferredLanguages) {
         self.defaults = defaults
         preferredEngine = defaults.string(forKey: Key.preferredEngine).flatMap(Engine.init(rawValue:)) ?? .google
-        targetLanguage = defaults.string(forKey: Key.targetLanguage).flatMap(TargetLanguage.init(rawValue:))
+        targetLanguage = defaults.string(forKey: Key.targetLanguage).flatMap(TargetLanguage.init(id:))
             ?? .systemDefault(preferredLanguages: preferredLanguages)
     }
 }
@@ -183,9 +196,10 @@ import XCTest
 
 final class TranslationStoreTests: XCTestCase {
     @MainActor
-    private func makeSettings(preferredEngine: Engine = .google) -> Settings {
+    private func makeSettings(preferredEngine: Engine = .google, target: String = "en-US") -> Settings {
         let settings = Settings(defaults: makeTemporaryDefaults(), preferredLanguages: ["en-US"])
         settings.preferredEngine = preferredEngine
+        settings.targetLanguage = TargetLanguage(id: target)!
         return settings
     }
 
@@ -263,6 +277,46 @@ final class TranslationStoreTests: XCTestCase {
         XCTAssertEqual(store.activeEngine, .deepL)
         XCTAssertEqual(store.loadedEngines, [.deepL])
     }
+
+    @MainActor
+    func testOffersOnlyEnginesThatSupportTheTarget() {
+        let store = TranslationStore(settings: makeSettings(target: "sw"))
+        store.receive(text: "Hello")
+        XCTAssertEqual(store.availableEngines, [.google, .deepL])
+    }
+
+    @MainActor
+    func testFallsBackToFirstAvailableEngineWhenPreferredIsMissing() {
+        let store = TranslationStore(settings: makeSettings(preferredEngine: .macOS, target: "sw"))
+        XCTAssertEqual(store.activeEngine, .google)
+
+        store.receive(text: "Hello")
+        XCTAssertEqual(store.activeEngine, .google)
+        XCTAssertEqual(store.loadedEngines, [.google])
+    }
+
+    @MainActor
+    func testFallsBackToDeepLWhenOnlyDeepLSupportsTheTarget() {
+        let store = TranslationStore(settings: makeSettings(target: "an"))
+        store.receive(text: "Hello")
+        XCTAssertEqual(store.availableEngines, [.deepL])
+        XCTAssertEqual(store.activeEngine, .deepL)
+    }
+
+    @MainActor
+    func testKeepsTheTargetOfTheCurrentText() {
+        let settings = makeSettings()
+        let store = TranslationStore(settings: settings)
+        store.receive(text: "Hello")
+
+        settings.targetLanguage = TargetLanguage(id: "an")!
+        XCTAssertEqual(store.target.id, "en-US")
+        XCTAssertEqual(store.availableEngines, [.google, .deepL, .macOS])
+
+        store.receive(text: "World")
+        XCTAssertEqual(store.target.id, "an")
+        XCTAssertEqual(store.availableEngines, [.deepL])
+    }
 }
 ```
 
@@ -284,6 +338,7 @@ final class TranslationStore {
     @ObservationIgnored private let settings: Settings
 
     private(set) var text: String?
+    private(set) var target: TargetLanguage
     private(set) var loadedEngines: Set<Engine> = []
     private(set) var generation = 0
 
@@ -295,22 +350,34 @@ final class TranslationStore {
         }
     }
 
+    var availableEngines: [Engine] {
+        target.engines
+    }
+
     init(settings: Settings) {
         self.settings = settings
-        activeEngine = settings.preferredEngine
+        target = settings.targetLanguage
+        activeEngine = Self.startingEngine(preferred: settings.preferredEngine, target: settings.targetLanguage)
     }
 
     func receive(text: String) {
         self.text = text
+        target = settings.targetLanguage
         generation += 1
         loadedEngines = []
-        activeEngine = settings.preferredEngine
+        activeEngine = Self.startingEngine(preferred: settings.preferredEngine, target: target)
+    }
+
+    private static func startingEngine(preferred: Engine, target: TargetLanguage) -> Engine {
+        target.supports(preferred) ? preferred : target.engines.first ?? preferred
     }
 }
 ```
 
 `activeEngine`'s `didSet` runs on every assignment, even when the value does
-not change, so `receive(text:)` ends with exactly the preferred engine loaded.
+not change, so `receive(text:)` ends with exactly the starting engine loaded.
+`target.engines` is never empty (step 1 tests that), so the `?? preferred`
+never runs.
 
 - [ ] **Action 9: Run all tests and make sure they pass**
 

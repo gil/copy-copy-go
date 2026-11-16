@@ -1,0 +1,44 @@
+name: CopyCopyGo
+options:
+  bundleIdPrefix: net.andregil
+  deploymentTarget:
+    macOS: "26.0"
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    CODE_SIGN_IDENTITY: "-"
+    CODE_SIGN_STYLE: Manual
+    GENERATE_INFOPLIST_FILE: YES
+targets:
+  CopyCopyGo:
+    type: application
+    platform: macOS
+    sources:
+      - CopyCopyGo
+    settings:
+      base:
+        PRODUCT_NAME: CopyCopyGo
+        PRODUCT_BUNDLE_IDENTIFIER: net.andregil.CopyCopyGo
+        INFOPLIST_KEY_LSUIElement: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Copy Copy Go
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+  CopyCopyGoTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - CopyCopyGoTests
+    dependencies:
+      - target: CopyCopyGo
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: net.andregil.CopyCopyGoTests
+schemes:
+  CopyCopyGo:
+    build:
+      targets:
+        CopyCopyGo: all
+        CopyCopyGoTests: [test]
+    test:
+      targets:
+        - CopyCopyGoTests

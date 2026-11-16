@@ -25,12 +25,12 @@
 
 - Consumes:
   - `CopyCopyGo/Translation/Engine.swift`: `enum Engine: String, CaseIterable, Identifiable, Sendable { case google, deepL, macOS }` with `var title: String`.
-  - `CopyCopyGo/Translation/TargetLanguage.swift`: `enum TargetLanguage: String, CaseIterable, Identifiable, Sendable` with `var name: String`.
-  - `CopyCopyGo/Translation/EngineURL.swift`: `static func google(text: String, target: TargetLanguage) -> URL`, `static func deepL(text: String, target: TargetLanguage) -> URL`. Both already cut the text to 5,000 characters and percent-encode it.
+  - `CopyCopyGo/Translation/TargetLanguage.swift`: `struct TargetLanguage: Hashable, Identifiable, Sendable` with `var name: String`, `var appleLanguage: Locale.Language?`, and `static let all: [TargetLanguage]` (sorted by name).
+  - `CopyCopyGo/Translation/EngineURL.swift`: `static func google(text: String, target: TargetLanguage) -> URL?`, `static func deepL(text: String, target: TargetLanguage) -> URL?`. Both return `nil` when the engine lacks the target, and already cut the text to 5,000 characters and percent-encode it.
   - `CopyCopyGo/Translation/Settings.swift`: `@MainActor @Observable final class Settings` with `init()` (uses `UserDefaults.standard`), `var preferredEngine: Engine`, `var targetLanguage: TargetLanguage`.
-  - `CopyCopyGo/Translation/TranslationStore.swift`: `@MainActor @Observable final class TranslationStore` with `init(settings: Settings)`, `private(set) var text: String?`, `var activeEngine: Engine` (setting it marks that engine loaded when a text exists), `private(set) var loadedEngines: Set<Engine>`, `private(set) var generation: Int` (bumped on every new text), `func receive(text: String)`.
+  - `CopyCopyGo/Translation/TranslationStore.swift`: `@MainActor @Observable final class TranslationStore` with `init(settings: Settings)`, `private(set) var text: String?`, `private(set) var target: TargetLanguage` (the target for the current text), `var availableEngines: [Engine]` (engines that support `target`), `var activeEngine: Engine` (starts on the preferred engine, or the first available one) (setting it marks that engine loaded when a text exists), `private(set) var loadedEngines: Set<Engine>`, `private(set) var generation: Int` (bumped on every new text), `func receive(text: String)`.
   - `CopyCopyGo/Clipboard/ClipboardWatcher.swift`: `@MainActor final class ClipboardWatcher` with `init(pasteboard: NSPasteboard = .general, onDoubleCopy: @escaping @MainActor (String) -> Void)` and `func start()`.
-  - `CopyCopyGo/Popover/NativeTab.swift`: `struct NativeTab: View` with `init(text: String, target: TargetLanguage)`.
+  - `CopyCopyGo/Popover/NativeTab.swift`: `struct NativeTab: View` with `init(text: String, target: Locale.Language)`.
 - Produces: the finished app.
 
 ## Behaviour (from the spec)
@@ -45,6 +45,10 @@
 - The popover closes on Esc or on click outside (`NSPopover.behavior = .transient`).
 - Only the active tab loads. Other tabs load the first time they are selected.
   Loaded tabs are kept alive but hidden so switching back does not reload.
+- A tab is hidden when its engine can't translate into the target. If the
+  preferred engine is hidden, the popover opens on the first visible tab
+  (Google, DeepL, macOS).
+- A new target in settings applies from the next double copy.
 - Settings are reached from a gear button and shown in a sheet.
 - A power button next to the gear quits the app. The app has no Dock icon and
   no menu, so this is the only way to quit it from the UI.
@@ -163,7 +167,7 @@ struct SettingsView: View {
                 }
             }
             Picker("Target language", selection: $settings.targetLanguage) {
-                ForEach(TargetLanguage.allCases) { language in
+                ForEach(TargetLanguage.all) { language in
                     Text(language.name).tag(language)
                 }
             }
@@ -210,7 +214,7 @@ struct PopoverView: View {
     private var header: some View {
         HStack {
             Picker("Engine", selection: $store.activeEngine) {
-                ForEach(Engine.allCases) { engine in
+                ForEach(store.availableEngines) { engine in
                     Text(engine.title).tag(engine)
                 }
             }
@@ -240,7 +244,7 @@ struct PopoverView: View {
     private var content: some View {
         if let text = store.text {
             ZStack {
-                ForEach(Engine.allCases) { engine in
+                ForEach(store.availableEngines) { engine in
                     if store.loadedEngines.contains(engine) {
                         let isActive = engine == store.activeEngine
                         tab(for: engine, text: text)
@@ -260,11 +264,17 @@ struct PopoverView: View {
     private func tab(for engine: Engine, text: String) -> some View {
         switch engine {
         case .google:
-            WebTab(url: EngineURL.google(text: text, target: settings.targetLanguage))
+            if let url = EngineURL.google(text: text, target: store.target) {
+                WebTab(url: url)
+            }
         case .deepL:
-            WebTab(url: EngineURL.deepL(text: text, target: settings.targetLanguage))
+            if let url = EngineURL.deepL(text: text, target: store.target) {
+                WebTab(url: url)
+            }
         case .macOS:
-            NativeTab(text: text, target: settings.targetLanguage)
+            if let language = store.target.appleLanguage {
+                NativeTab(text: text, target: language)
+            }
         }
     }
 }
@@ -367,7 +377,7 @@ and report pass or fail (AskUserQuestion, several questions per call):
 4. Same in Notes.
 5. Same in VS Code.
 6. The Google and DeepL tabs show the mobile (phone) layout of each site.
-7. DeepL detects the source language and shows the translation.
+7. DeepL shows the translation for an English text and for a non-English one (for example Dutch).
 8. Switching to DeepL loads it. Switching back to Google does not reload Google.
 9. Esc closes the popover. Clicking outside closes it.
 10. Clicking the icon again shows the same text and the last active tab, with no reload.
@@ -375,9 +385,13 @@ and report pass or fail (AskUserQuestion, several questions per call):
 12. The macOS tab translates on device. For a language pair whose pack is not installed, Apple's download prompt appears.
 13. With Wi-Fi off, a web tab shows an error and a Retry button. Retry works once Wi-Fi is back.
 14. Google's cookie consent page, if it shows, stays accepted after relaunch.
-15. The power button next to the gear quits the app, and the menu bar icon goes away.
+15. Target Swahili with preferred engine macOS: only Google and DeepL tabs show, and a double copy opens on Google.
+16. Target Aragonese: only the DeepL tab shows.
+17. Target Thai: only the Google and macOS tabs show.
+18. Changing the target with a text already shown keeps the current tabs. The next double copy uses the new target.
+19. The power button next to the gear quits the app, and the menu bar icon goes away.
 
-Quit (if check 15 has not already quit it): `osascript -e 'quit app "CopyCopyGo"'`
+Quit (if check 19 has not already quit it): `osascript -e 'quit app "CopyCopyGo"'`
 
 Known risk for check 11: a sheet inside a transient `NSPopover` may close the
 popover when the sheet takes focus. If the user reports that, replace the sheet
@@ -412,7 +426,7 @@ struct SettingsView: View {
                 }
             }
             Picker("Target language", selection: $settings.targetLanguage) {
-                ForEach(TargetLanguage.allCases) { language in
+                ForEach(TargetLanguage.all) { language in
                     Text(language.name).tag(language)
                 }
             }

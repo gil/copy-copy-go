@@ -11,6 +11,11 @@
 > goal, architecture, workflow settings, global constraints, and leftovers protocol that apply
 > to every step. This file assumes you have read it.
 
+> **Revised 2026-11-16 with user approval:** the target list now holds every
+> language Google or DeepL can translate into. A tab is hidden when its engine
+> can't translate into the chosen target. DeepL does not accept `auto` as the
+> source.
+
 **Depends on:** none
 
 **Files:**
@@ -21,6 +26,7 @@
 - Create: `CopyCopyGo/App/AppDelegate.swift` (empty shell, replaced in step 5)
 - Create: `CopyCopyGo/Translation/Engine.swift`
 - Create: `CopyCopyGo/Translation/TargetLanguage.swift`
+- Create: `CopyCopyGo/Translation/TargetLanguageList.swift` (copy of `step-001-language-table.swift` in this directory)
 - Create: `CopyCopyGo/Translation/SourceLanguageDetector.swift`
 - Create: `CopyCopyGo/Translation/EngineURL.swift`
 - Test: `CopyCopyGoTests/TargetLanguageTests.swift`
@@ -32,42 +38,65 @@
 - Consumes: nothing.
 - Produces:
   - `enum Engine: String, CaseIterable, Identifiable, Sendable { case google, deepL, macOS }` with `var title: String` ("Google", "DeepL", "macOS"). Raw values are stored in `UserDefaults`.
-  - `enum TargetLanguage: String, CaseIterable, Identifiable, Sendable` with cases `arabic, chineseSimplified, chineseTraditional, dutch, english, french, german, indonesian, italian, japanese, korean, polish, portuguese, russian, spanish, turkish, ukrainian`, and:
-    - `var name: String`
-    - `var googleCode: String`, `var deepLCode: String` (lowercase)
-    - `var appleLanguage: Locale.Language`
+  - `struct TargetLanguage: Hashable, Identifiable, Sendable`:
+    - `let id: String` (a BCP 47 tag such as `de`, `en-GB`, `zh-Hant`; stored in `UserDefaults`)
+    - `let name: String`, `let googleCode: String?`, `let deepLCode: String?`
+    - `var appleLanguage: Locale.Language?`
+    - `var engines: [Engine]` (engines that can translate into it, in `Engine.allCases` order; never empty)
+    - `func supports(_ engine: Engine) -> Bool`
+    - `init?(id: String)` (looks up `all`)
+    - `static let all: [TargetLanguage]` (253 entries, sorted by name)
+    - `static let english: TargetLanguage` (`en-US`)
     - `static func matching(_ language: Locale.Language) -> TargetLanguage?`
     - `static func systemDefault(preferredLanguages: [String] = Locale.preferredLanguages) -> TargetLanguage`
   - `enum SourceLanguageDetector { static func detect(_ text: String) -> Locale.Language? }`
   - `enum EngineURL`:
     - `static let maxTextLength = 5_000`
-    - `static let deepLAcceptsAutoSource: Bool`
-    - `static func google(text: String, target: TargetLanguage) -> URL`
-    - `static func deepL(text: String, target: TargetLanguage) -> URL`
+    - `static func google(text: String, target: TargetLanguage) -> URL?` (`nil` when Google lacks the target)
+    - `static func deepL(text: String, target: TargetLanguage) -> URL?` (`nil` when DeepL lacks the target)
     - `static func encode(_ text: String) -> String`
   - A buildable XcodeGen project with app target `CopyCopyGo` and unit test target `CopyCopyGoTests`.
 
 ## Background
 
-The spec leaves one open item: does DeepL accept `auto` as the source in its
-URL fragment? This step checks it with the user first and stores the answer in
-`EngineURL.deepLAcceptsAutoSource`. When it is `false`, `EngineURL.deepL` uses
-the language detected by `NLLanguageRecognizer` as the source, and falls back
-to `auto` when detection fails. Callers never need to know.
+The language table was built from three lists dumped on 2026-11-16:
 
-The language list holds languages that are both DeepL target languages and
-Apple Translation languages. The engine codes below are best guesses and get
-checked against the live sites in Action 4.
+- Google's target dropdown (249 languages).
+- DeepL's target dropdown (115 entries). All but Aragonese are also on Google.
+- Apple's `LanguageAvailability().supportedLanguages`.
+
+Rules used to build it:
+
+- Same language, different codes: one entry. Examples: Hebrew is `iw` on Google
+  and `he` on DeepL. Norwegian is `no` and `nb`, Javanese `jw` and `jv`, Kurdish
+  (Kurmanji) `ku` and `kmr`, Dari `fa-AF` and `prs`, Filipino `tl` on both.
+- Regional variants (English UK, German Switzerland, Spanish Latin America and
+  others) are their own entries. An engine without that exact variant uses the
+  base language. Example: English (UK) uses `en` on Google.
+- Script variants (Malay Jawi, Punjabi Shahmukhi and others) get no fallback.
+  A base language in another script would give the wrong output.
+- Google codes keep Google's exact case (`zh-TW`, `pt-PT`, `mni-Mtei`).
+- DeepL codes are DeepL's list codes in lowercase (`en-gb`, `zh-hant`,
+  `de-de`). Checked by hand: the lowercase codes work in the URL. The
+  mixed-case URLs showed nothing, but they were only tried with `auto` as the
+  source.
+
+DeepL check results (by hand, 2026-11-16):
+
+- `#auto/<target>/<text>` shows nothing. `#en/de/<text>` works.
+- A wrong source is fine. DeepL detects the real one and fixes it.
+- So `EngineURL.deepL` uses the source detected by `NLLanguageRecognizer`, and
+  falls back to `en` when detection fails.
 
 ## Actions
 
-- [ ] **Action 1: Check XcodeGen is installed**
+- [x] **Action 1: Check XcodeGen is installed**
 
 Run: `which xcodegen`
 Expected: a path. If it prints `xcodegen not found`, ask the user before
 running `brew install xcodegen`.
 
-- [ ] **Action 2: Write the project scaffold**
+- [x] **Action 2: Write the project scaffold**
 
 `project.yml`:
 
@@ -146,54 +175,18 @@ import AppKit
 final class AppDelegate: NSObject, NSApplicationDelegate {}
 ```
 
-- [ ] **Action 3: Check which languages Apple Translation supports**
+- [x] **Action 3: Check which languages Apple Translation supports**
 
-Write `/tmp/apple-languages.swift`:
+Done. Apple supports: `ar`, `da`, `de` (AT, CH, DE), `en` (many regions incl.
+GB, US), `es` (CL, ES, MX, US), `fi`, `fr` (BE, CA, CH, FR), `he`, `hi`, `id`,
+`it`, `ja`, `ko`, `ms`, `nb`, `nl`, `pl`, `pt` (BR, PT), `ru`, `sv`, `th`, `tr`,
+`uk`, `vi`, `zh-Hans`, `zh-Hant`. These are the `apple:` values in the table.
 
-```swift
-import Translation
+- [x] **Action 4: Check the DeepL source and the engine codes with the user**
 
-let languages = await LanguageAvailability().supportedLanguages
-for language in languages.sorted(by: { $0.maximalIdentifier < $1.maximalIdentifier }) {
-    print(language.maximalIdentifier)
-}
-```
+Done. See "DeepL check results" above. Google `tl=zh-TW` and `tl=pt-PT` work.
 
-Run: `swift /tmp/apple-languages.swift`
-
-Expected: the list contains an entry for each of these: `ar`, `zh-Hans`,
-`zh-Hant`, `nl`, `en`, `fr`, `de`, `id`, `it`, `ja`, `ko`, `pl`, `pt`, `ru`,
-`es`, `tr`, `uk`. If one is missing, drop that language from every table and
-test in this step. If the list contains extra languages that DeepL also
-supports as targets (for example Thai, Vietnamese, Hebrew, Danish), tell the
-user and ask whether to add them. Do not add them without a yes.
-
-- [ ] **Action 4: Check the DeepL `auto` source and the engine codes with the user**
-
-Open these in the default browser, one command each:
-
-```bash
-open "https://www.deepl.com/translator#auto/de/Good%20morning%2C%20how%20are%20you%20today%3F"
-open "https://www.deepl.com/translator#auto/en-us/Guten%20Morgen"
-open "https://www.deepl.com/translator#auto/zh-hans/Good%20morning"
-open "https://www.deepl.com/translator#auto/pt-br/Good%20morning"
-open "https://translate.google.com/?sl=auto&tl=zh-tw&text=Good%20morning&op=translate"
-```
-
-Then ask the user (AskUserQuestion), one question per item:
-
-1. DeepL tab 1: does it show the German translation with the source detected as English?
-2. DeepL tabs 2 to 4: does each target selector show English (US), Chinese (simplified), and Portuguese (Brazilian)?
-3. Google tab: is the target Chinese (Traditional)?
-
-Record the answers:
-
-- If 1 is yes, `deepLAcceptsAutoSource` is `true`. If no, it is `false`.
-- If 2 or 3 is no for a code, ask the user what code the site shows in its
-  URL after picking that language by hand, and use that code in
-  `TargetLanguage` instead of the one in Action 7.
-
-- [ ] **Action 5: Write the failing `TargetLanguage` tests**
+- [x] **Action 5: Write the failing `TargetLanguage` tests**
 
 `CopyCopyGoTests/TargetLanguageTests.swift`:
 
@@ -202,43 +195,96 @@ import XCTest
 @testable import CopyCopyGo
 
 final class TargetLanguageTests: XCTestCase {
-    func testMatchesByLanguageCodeIgnoringRegion() {
-        XCTAssertEqual(TargetLanguage.matching(Locale.Language(identifier: "en-GB")), .english)
-        XCTAssertEqual(TargetLanguage.matching(Locale.Language(identifier: "pt-PT")), .portuguese)
-        XCTAssertEqual(TargetLanguage.matching(Locale.Language(identifier: "de")), .german)
+    private func language(_ id: String) -> TargetLanguage {
+        TargetLanguage(id: id)!
+    }
+
+    private func match(_ identifier: String) -> String? {
+        TargetLanguage.matching(Locale.Language(identifier: identifier))?.id
+    }
+
+    func testFindsLanguageByID() {
+        XCTAssertEqual(TargetLanguage(id: "de")?.name, "German")
+        XCTAssertNil(TargetLanguage(id: "klingon"))
+    }
+
+    func testIDsAreUnique() {
+        XCTAssertEqual(Set(TargetLanguage.all.map(\.id)).count, TargetLanguage.all.count)
+    }
+
+    func testEveryLanguageHasAnEngine() {
+        for language in TargetLanguage.all {
+            XCTAssertFalse(language.engines.isEmpty, language.id)
+        }
+    }
+
+    func testEnginesFollowAvailableCodes() {
+        XCTAssertEqual(language("de").engines, [.google, .deepL, .macOS])
+        XCTAssertEqual(language("sw").engines, [.google, .deepL])
+        XCTAssertEqual(language("th").engines, [.google, .macOS])
+        XCTAssertEqual(language("an").engines, [.deepL])
+    }
+
+    func testMatchesExactRegionalVariant() {
+        XCTAssertEqual(match("en-GB"), "en-GB")
+        XCTAssertEqual(match("pt-PT"), "pt-PT")
+        XCTAssertEqual(match("fr-CA"), "fr-CA")
+        XCTAssertEqual(match("de-CH"), "de-CH")
+        XCTAssertEqual(match("fa-AF"), "fa-AF")
+    }
+
+    func testFallsBackToDefaultVariantForOtherRegions() {
+        XCTAssertEqual(match("en"), "en-US")
+        XCTAssertEqual(match("en-AU"), "en-US")
+        XCTAssertEqual(match("pt"), "pt-BR")
+        XCTAssertEqual(match("de-AT"), "de")
+        XCTAssertEqual(match("fr-BE"), "fr")
+        XCTAssertEqual(match("es-ES"), "es")
+        XCTAssertEqual(match("fa-IR"), "fa")
+    }
+
+    func testMatchesLatinAmericanSpanishAcrossTheAmericas() {
+        XCTAssertEqual(match("es-MX"), "es-419")
+        XCTAssertEqual(match("es-AR"), "es-419")
+        XCTAssertEqual(match("es-US"), "es-419")
     }
 
     func testMatchesChineseByScriptThenRegion() {
-        XCTAssertEqual(TargetLanguage.matching(Locale.Language(identifier: "zh-Hans-CN")), .chineseSimplified)
-        XCTAssertEqual(TargetLanguage.matching(Locale.Language(identifier: "zh-Hant-TW")), .chineseTraditional)
-        XCTAssertEqual(TargetLanguage.matching(Locale.Language(identifier: "zh-TW")), .chineseTraditional)
-        XCTAssertEqual(TargetLanguage.matching(Locale.Language(identifier: "zh-HK")), .chineseTraditional)
-        XCTAssertEqual(TargetLanguage.matching(Locale.Language(identifier: "zh")), .chineseSimplified)
+        XCTAssertEqual(match("zh-Hans-CN"), "zh-Hans")
+        XCTAssertEqual(match("zh-Hant-TW"), "zh-Hant")
+        XCTAssertEqual(match("zh-TW"), "zh-Hant")
+        XCTAssertEqual(match("zh-HK"), "zh-Hant")
+        XCTAssertEqual(match("zh"), "zh-Hans")
+    }
+
+    func testMatchesScriptVariant() {
+        XCTAssertEqual(match("pa-PK"), "pa-Arab")
+        XCTAssertEqual(match("pa-IN"), "pa")
+        XCTAssertEqual(match("ms"), "ms")
     }
 
     func testDoesNotMatchUnlistedLanguage() {
-        XCTAssertNil(TargetLanguage.matching(Locale.Language(identifier: "is")))
+        XCTAssertNil(match("kw"))
     }
 
     func testSystemDefaultUsesFirstPreferredLanguage() {
-        XCTAssertEqual(TargetLanguage.systemDefault(preferredLanguages: ["fr-FR", "de-DE"]), .french)
+        XCTAssertEqual(TargetLanguage.systemDefault(preferredLanguages: ["fr-FR", "de-DE"]), language("fr"))
     }
 
     func testSystemDefaultFallsBackToEnglish() {
-        XCTAssertEqual(TargetLanguage.systemDefault(preferredLanguages: ["is-IS"]), .english)
+        XCTAssertEqual(TargetLanguage.systemDefault(preferredLanguages: ["kw-GB"]), .english)
         XCTAssertEqual(TargetLanguage.systemDefault(preferredLanguages: []), .english)
+        XCTAssertEqual(TargetLanguage.english.id, "en-US")
     }
 
-    func testEngineCodesAreLowercase() {
-        for language in TargetLanguage.allCases {
-            XCTAssertEqual(language.googleCode, language.googleCode.lowercased())
-            XCTAssertEqual(language.deepLCode, language.deepLCode.lowercased())
-        }
+    func testAppleLanguageIsNilWhenAppleLacksTheTarget() {
+        XCTAssertEqual(language("de").appleLanguage, Locale.Language(identifier: "de"))
+        XCTAssertNil(language("sw").appleLanguage)
     }
 }
 ```
 
-- [ ] **Action 6: Generate, build, and confirm the tests fail**
+- [x] **Action 6: Generate, build, and confirm the tests fail**
 
 Run: `xcodegen generate`
 Expected: `Created project at /Users/gil/dev/copy-copy-go/CopyCopyGo.xcodeproj`
@@ -249,7 +295,7 @@ Expected: exit 0 (the app target builds; tests are not built by `build`).
 Run the test command from the overview with `-only-testing:CopyCopyGoTests/TargetLanguageTests`.
 Expected: FAIL with `cannot find 'TargetLanguage' in scope`.
 
-- [ ] **Action 7: Implement `Engine` and `TargetLanguage`**
+- [x] **Action 7: Implement `Engine` and `TargetLanguage`**
 
 `CopyCopyGo/Translation/Engine.swift`:
 
@@ -271,157 +317,105 @@ enum Engine: String, CaseIterable, Identifiable, Sendable {
 }
 ```
 
-`CopyCopyGo/Translation/TargetLanguage.swift` (adjust codes per Action 4,
-drop languages per Action 3):
+`CopyCopyGo/Translation/TargetLanguageList.swift`: copy
+`step-001-language-table.swift` from this directory, unchanged.
+
+`CopyCopyGo/Translation/TargetLanguage.swift`:
 
 ```swift
 import Foundation
 
-enum TargetLanguage: String, CaseIterable, Identifiable, Sendable {
-    case arabic
-    case chineseSimplified
-    case chineseTraditional
-    case dutch
-    case english
-    case french
-    case german
-    case indonesian
-    case italian
-    case japanese
-    case korean
-    case polish
-    case portuguese
-    case russian
-    case spanish
-    case turkish
-    case ukrainian
+struct TargetLanguage: Hashable, Identifiable, Sendable {
+    static let english = TargetLanguage(id: "en-US")!
 
-    var id: Self { self }
+    let id: String
+    let name: String
+    let googleCode: String?
+    let deepLCode: String?
+    private let appleIdentifier: String?
 
-    var name: String {
-        switch self {
-        case .arabic: "Arabic"
-        case .chineseSimplified: "Chinese (Simplified)"
-        case .chineseTraditional: "Chinese (Traditional)"
-        case .dutch: "Dutch"
-        case .english: "English"
-        case .french: "French"
-        case .german: "German"
-        case .indonesian: "Indonesian"
-        case .italian: "Italian"
-        case .japanese: "Japanese"
-        case .korean: "Korean"
-        case .polish: "Polish"
-        case .portuguese: "Portuguese"
-        case .russian: "Russian"
-        case .spanish: "Spanish"
-        case .turkish: "Turkish"
-        case .ukrainian: "Ukrainian"
-        }
+    init(_ id: String, _ name: String, google: String? = nil, deepL: String? = nil, apple: String? = nil) {
+        self.id = id
+        self.name = name
+        googleCode = google
+        deepLCode = deepL
+        appleIdentifier = apple
     }
 
-    var googleCode: String {
-        switch self {
-        case .arabic: "ar"
-        case .chineseSimplified: "zh-cn"
-        case .chineseTraditional: "zh-tw"
-        case .dutch: "nl"
-        case .english: "en"
-        case .french: "fr"
-        case .german: "de"
-        case .indonesian: "id"
-        case .italian: "it"
-        case .japanese: "ja"
-        case .korean: "ko"
-        case .polish: "pl"
-        case .portuguese: "pt"
-        case .russian: "ru"
-        case .spanish: "es"
-        case .turkish: "tr"
-        case .ukrainian: "uk"
-        }
+    init?(id: String) {
+        guard let language = Self.all.first(where: { $0.id == id }) else { return nil }
+        self = language
     }
 
-    var deepLCode: String {
-        switch self {
-        case .arabic: "ar"
-        case .chineseSimplified: "zh-hans"
-        case .chineseTraditional: "zh-hant"
-        case .dutch: "nl"
-        case .english: "en-us"
-        case .french: "fr"
-        case .german: "de"
-        case .indonesian: "id"
-        case .italian: "it"
-        case .japanese: "ja"
-        case .korean: "ko"
-        case .polish: "pl"
-        case .portuguese: "pt-br"
-        case .russian: "ru"
-        case .spanish: "es"
-        case .turkish: "tr"
-        case .ukrainian: "uk"
-        }
+    var appleLanguage: Locale.Language? {
+        appleIdentifier.map(Locale.Language.init(identifier:))
     }
 
-    var appleLanguage: Locale.Language {
-        Locale.Language(identifier: appleIdentifier)
+    var engines: [Engine] {
+        Engine.allCases.filter(supports)
     }
 
-    private var appleIdentifier: String {
-        switch self {
-        case .arabic: "ar"
-        case .chineseSimplified: "zh-Hans"
-        case .chineseTraditional: "zh-Hant"
-        case .dutch: "nl"
-        case .english: "en"
-        case .french: "fr"
-        case .german: "de"
-        case .indonesian: "id"
-        case .italian: "it"
-        case .japanese: "ja"
-        case .korean: "ko"
-        case .polish: "pl"
-        case .portuguese: "pt-BR"
-        case .russian: "ru"
-        case .spanish: "es"
-        case .turkish: "tr"
-        case .ukrainian: "uk"
+    func supports(_ engine: Engine) -> Bool {
+        switch engine {
+        case .google: googleCode != nil
+        case .deepL: deepLCode != nil
+        case .macOS: appleIdentifier != nil
         }
     }
 
     static func matching(_ language: Locale.Language) -> TargetLanguage? {
-        guard let code = language.languageCode?.identifier else { return nil }
-        if code == "zh" {
-            return isTraditionalChinese(language) ? .chineseTraditional : .chineseSimplified
-        }
-        return allCases.first { $0.appleLanguage.languageCode?.identifier == code }
+        let wanted = language.maximal
+        guard let languageCode = wanted.languageCode else { return nil }
+
+        let sameLanguage = all.filter { $0.locale.languageCode == languageCode }
+        let sameScript = sameLanguage.filter { $0.locale.script == wanted.script }
+        let candidates = sameScript.isEmpty ? sameLanguage : sameScript
+        let defaultRegion = Locale.Language(languageCode: languageCode, script: nil, region: nil).maximal.region
+
+        return candidates.first { $0.locale.region == wanted.region }
+            ?? candidates.first { $0.locale.region == .latinAmerica && wanted.region?.continent == .americas }
+            ?? candidates.first { $0.locale.region == defaultRegion }
+            ?? candidates.first
     }
 
     static func systemDefault(preferredLanguages: [String] = Locale.preferredLanguages) -> TargetLanguage {
         preferredLanguages.first.flatMap { matching(Locale.Language(identifier: $0)) } ?? .english
     }
 
-    private static func isTraditionalChinese(_ language: Locale.Language) -> Bool {
-        if let script = language.script {
-            return script == .hanTraditional
-        }
-        return ["TW", "HK", "MO"].contains(language.region?.identifier)
+    private var locale: Locale.Language {
+        Locale.Language(identifier: id).maximal
     }
+}
+
+private extension Locale.Language {
+    var maximal: Locale.Language {
+        Locale.Language(identifier: maximalIdentifier)
+    }
+}
+
+private extension Locale.Region {
+    static let latinAmerica = Locale.Region("419")
+    static let americas = Locale.Region("019")
 }
 ```
 
-- [ ] **Action 8: Run the tests and make sure they pass**
+- [x] **Action 8: Run the tests and make sure they pass**
 
 Run: `xcodegen generate`, then the test command with `-only-testing:CopyCopyGoTests/TargetLanguageTests`.
 Expected: PASS, exit 0, no warnings.
 
-- [ ] **Action 9: Commit**
+If a match test fails, print `Locale.Language(identifier: "<input>").maximalIdentifier`
+in a scratch script to see how the system expands it, fix `matching`, and rerun.
+Do not change the expected values without asking the user.
+
+- [x] **Action 9: Commit**
 
 ```bash
-git add project.yml .gitignore CopyCopyGo/App/main.swift CopyCopyGo/App/AppDelegate.swift CopyCopyGo/Translation/Engine.swift CopyCopyGo/Translation/TargetLanguage.swift CopyCopyGoTests/TargetLanguageTests.swift
+git add project.yml .gitignore CopyCopyGo/App/main.swift CopyCopyGo/App/AppDelegate.swift CopyCopyGo/Translation/Engine.swift CopyCopyGo/Translation/TargetLanguage.swift CopyCopyGo/Translation/TargetLanguageList.swift CopyCopyGoTests/TargetLanguageTests.swift docs/
 git commit -m "feat: add XcodeGen project and target language list"
 ```
+
+`docs/` is staged here because the plan and spec were revised in this step.
 
 - [ ] **Action 10: Write the failing `SourceLanguageDetector` tests**
 
@@ -485,44 +479,59 @@ final class EngineURLTests: XCTestCase {
     private let encodedSpecialText = "a%3Fb%26c%23d%2Fe%0Af%20%F0%9F%98%80"
     private let englishSentence = "Good morning, how are you today?"
     private let encodedEnglishSentence = "Good%20morning%2C%20how%20are%20you%20today%3F"
+    private let germanSentence = "Guten Morgen, wie geht es dir heute?"
+    private let encodedGermanSentence = "Guten%20Morgen%2C%20wie%20geht%20es%20dir%20heute%3F"
 
-    private var expectedDeepLSourceForEnglish: String {
-        EngineURL.deepLAcceptsAutoSource ? "auto" : "en"
+    private func language(_ id: String) -> TargetLanguage {
+        TargetLanguage(id: id)!
     }
 
     func testGoogleURL() {
         XCTAssertEqual(
-            EngineURL.google(text: "Hello", target: .german).absoluteString,
+            EngineURL.google(text: "Hello", target: language("de"))?.absoluteString,
             "https://translate.google.com/?sl=auto&tl=de&text=Hello&op=translate"
         )
     }
 
     func testGoogleURLUsesGoogleLanguageCode() {
         XCTAssertEqual(
-            EngineURL.google(text: "Hello", target: .chineseTraditional).absoluteString,
-            "https://translate.google.com/?sl=auto&tl=\(TargetLanguage.chineseTraditional.googleCode)&text=Hello&op=translate"
+            EngineURL.google(text: "Hello", target: language("zh-Hant"))?.absoluteString,
+            "https://translate.google.com/?sl=auto&tl=zh-TW&text=Hello&op=translate"
+        )
+        XCTAssertEqual(
+            EngineURL.google(text: "Hello", target: language("he"))?.absoluteString,
+            "https://translate.google.com/?sl=auto&tl=iw&text=Hello&op=translate"
         )
     }
 
-    func testDeepLURL() {
+    func testDeepLURLUsesDetectedSource() {
         XCTAssertEqual(
-            EngineURL.deepL(text: englishSentence, target: .japanese).absoluteString,
-            "https://www.deepl.com/translator#\(expectedDeepLSourceForEnglish)/ja/\(encodedEnglishSentence)"
+            EngineURL.deepL(text: englishSentence, target: language("ja"))?.absoluteString,
+            "https://www.deepl.com/translator#en/ja/\(encodedEnglishSentence)"
+        )
+        XCTAssertEqual(
+            EngineURL.deepL(text: germanSentence, target: language("ja"))?.absoluteString,
+            "https://www.deepl.com/translator#de/ja/\(encodedGermanSentence)"
         )
     }
 
     func testDeepLURLUsesDeepLLanguageCode() {
         XCTAssertEqual(
-            EngineURL.deepL(text: englishSentence, target: .portuguese).absoluteString,
-            "https://www.deepl.com/translator#\(expectedDeepLSourceForEnglish)/\(TargetLanguage.portuguese.deepLCode)/\(encodedEnglishSentence)"
+            EngineURL.deepL(text: englishSentence, target: language("pt-BR"))?.absoluteString,
+            "https://www.deepl.com/translator#en/pt-br/\(encodedEnglishSentence)"
         )
     }
 
-    func testDeepLFallsBackToAutoWhenNoLanguageIsDetected() {
+    func testDeepLFallsBackToEnglishWhenNoLanguageIsDetected() {
         XCTAssertEqual(
-            EngineURL.deepL(text: "12345", target: .german).absoluteString,
-            "https://www.deepl.com/translator#auto/de/12345"
+            EngineURL.deepL(text: "12345", target: language("de"))?.absoluteString,
+            "https://www.deepl.com/translator#en/de-de/12345"
         )
+    }
+
+    func testNoURLWhenTheEngineLacksTheTarget() {
+        XCTAssertNil(EngineURL.google(text: "Hello", target: language("an")))
+        XCTAssertNil(EngineURL.deepL(text: "Hello", target: language("th")))
     }
 
     func testEncodesSpecialCharacters() {
@@ -530,7 +539,7 @@ final class EngineURLTests: XCTestCase {
     }
 
     func testSpecialCharactersSurviveInGoogleURL() {
-        let url = EngineURL.google(text: specialText, target: .french)
+        let url = EngineURL.google(text: specialText, target: language("fr"))!
         let components = URLComponents(url: url, resolvingAgainstBaseURL: false)
         XCTAssertEqual(components?.queryItems?.first { $0.name == "text" }?.value, specialText)
         XCTAssertEqual(components?.queryItems?.first { $0.name == "op" }?.value, "translate")
@@ -538,8 +547,8 @@ final class EngineURLTests: XCTestCase {
     }
 
     func testSpecialCharactersSurviveInDeepLURL() {
-        let url = EngineURL.deepL(text: specialText, target: .french)
-        XCTAssertTrue(url.absoluteString.hasSuffix("/fr/\(encodedSpecialText)"))
+        let url = EngineURL.deepL(text: specialText, target: language("fr"))!
+        XCTAssertTrue(url.absoluteString.hasSuffix("/fr-fr/\(encodedSpecialText)"))
         XCTAssertNil(url.query())
     }
 
@@ -559,7 +568,7 @@ final class EngineURLTests: XCTestCase {
 }
 ```
 
-`testDeepLFallsBackToAutoWhenNoLanguageIsDetected` relies on `"12345"` not
+`testDeepLFallsBackToEnglishWhenNoLanguageIsDetected` relies on `"12345"` not
 being detected. If you changed that input to `""` in Action 11, use a
 whitespace-free input that the detector returns `nil` for here too, and adjust
 the expected URL.
@@ -569,31 +578,31 @@ Expected: FAIL with `cannot find 'EngineURL' in scope`.
 
 - [ ] **Action 13: Implement `EngineURL`**
 
-`CopyCopyGo/Translation/EngineURL.swift`. Set `deepLAcceptsAutoSource` to the
-answer from Action 4.
+`CopyCopyGo/Translation/EngineURL.swift`:
 
 ```swift
 import Foundation
 
 enum EngineURL {
     static let maxTextLength = 5_000
-    static let deepLAcceptsAutoSource = true
 
-    static func google(text: String, target: TargetLanguage) -> URL {
-        URL(string: "https://translate.google.com/?sl=auto&tl=\(target.googleCode)&text=\(encode(text))&op=translate")!
+    static func google(text: String, target: TargetLanguage) -> URL? {
+        guard let code = target.googleCode else { return nil }
+        return URL(string: "https://translate.google.com/?sl=auto&tl=\(code)&text=\(encode(text))&op=translate")
     }
 
-    static func deepL(text: String, target: TargetLanguage) -> URL {
-        URL(string: "https://www.deepl.com/translator#\(deepLSource(for: text))/\(target.deepLCode)/\(encode(text))")!
+    static func deepL(text: String, target: TargetLanguage) -> URL? {
+        guard let code = target.deepLCode else { return nil }
+        return URL(string: "https://www.deepl.com/translator#\(deepLSource(for: text))/\(code)/\(encode(text))")
     }
 
     static func encode(_ text: String) -> String {
         String(text.prefix(maxTextLength)).addingPercentEncoding(withAllowedCharacters: .urlUnreserved)!
     }
 
+    // DeepL shows nothing for `auto` in the fragment, but it corrects a wrong source on its own.
     private static func deepLSource(for text: String) -> String {
-        guard !deepLAcceptsAutoSource else { return "auto" }
-        return SourceLanguageDetector.detect(text)?.languageCode?.identifier ?? "auto"
+        SourceLanguageDetector.detect(text)?.languageCode?.identifier ?? "en"
     }
 }
 

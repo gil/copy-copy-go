@@ -18,7 +18,8 @@ A macOS menu bar app. When the user copies the same text twice in quick
 succession (Cmd+C, Cmd+C), a popover opens under the menu bar icon showing a
 translation of that text into the user's chosen target language.
 
-The popover has three tabs, one per engine:
+The popover has up to three tabs, one per engine. A tab is hidden when its
+engine can't translate into the target language:
 
 1. **Google**: Google Translate web page in a `WKWebView`.
 2. **DeepL**: DeepL web translator in a `WKWebView`.
@@ -78,13 +79,24 @@ the sites' mobile layout.
 Reached from a gear button in the popover. Stored in `UserDefaults`.
 
 - **Preferred engine**: Google, DeepL, or macOS. Default: Google.
-- **Target language**: one value from a fixed, hardcoded list. The list holds the
-  languages that are both DeepL target languages and Apple Translation
-  languages. Google supports all of them. Default: the system's preferred language if it is in the
-  list, otherwise English.
+- **Target language**: one value from a fixed, hardcoded list. The list holds
+  every language that Google or DeepL can translate into (253 entries, built
+  from the sites' target lists on 2026-11-16). Each entry has a Google code, a
+  DeepL code, and an Apple language, each optional. Default: the system's
+  preferred language if it is in the list, otherwise English (US).
 
-Language codes: Google and DeepL take lowercase language codes in their URLs.
-The engine URL builder maps each list entry to the code each engine expects.
+Hidden tabs: an engine's tab shows only when the target has a code for that
+engine. If the preferred engine's tab is hidden, the popover opens on the first
+visible tab, in the order Google, DeepL, macOS. The target is read when a new
+text arrives, so a changed target applies from the next double copy.
+
+Regional variants (English UK, Portuguese Portugal, Spanish Latin America and
+others) are separate entries. An engine without that exact variant uses the base
+language. Script variants (Malay Jawi, Punjabi Shahmukhi) get no fallback.
+
+Language codes: Google takes its codes in its own case (`zh-TW`, `pt-PT`).
+DeepL takes its list codes in lowercase (`en-gb`, `zh-hant`). The same language
+can have different codes per engine (Hebrew is `iw` on Google, `he` on DeepL).
 
 ## Components
 
@@ -93,7 +105,8 @@ The engine URL builder maps each list entry to the code each engine expects.
 | `DoubleCopyDetector` | Pure function or struct: given the previous clipboard event (text, time) and the current one, returns whether to fire. | none |
 | `ClipboardWatcher` | Polls `changeCount`, reads the string, feeds `DoubleCopyDetector`, calls a callback on fire. | AppKit, `DoubleCopyDetector` |
 | `StatusBarController` | Owns the `NSStatusItem` and `NSPopover`. `show()` opens from code; icon click toggles. | AppKit |
-| `TranslationStore` | Observable state: current text, active tab, set of loaded tabs. `receive(text:)` resets state. | `Settings` |
+| `TargetLanguage` | The language table, per-engine codes, which engines support a language, matching the system language. | Foundation |
+| `TranslationStore` | Observable state: current text, its target, available tabs, active tab, set of loaded tabs. `receive(text:)` resets state. | `Settings` |
 | `Settings` | Preferred engine and target language, backed by an injected `UserDefaults`. | Foundation |
 | `EngineURL` | Builds Google and DeepL URLs from text and target language. | Foundation |
 | `WebTab` | `WKWebView` wrapper at 375×667 with an iPhone Safari user agent, error and Retry state. | WebKit |
@@ -104,15 +117,14 @@ The engine URL builder maps each list entry to the code each engine expects.
 ## URLs
 
 - Google: `https://translate.google.com/?sl=auto&tl=<target>&text=<encoded>&op=translate`
-- DeepL: `https://www.deepl.com/translator#auto/<target>/<encoded>`
+- DeepL: `https://www.deepl.com/translator#<source>/<target>/<encoded>`
 
 Text is percent-encoded so that `?`, `&`, `#`, `/`, new lines and emoji survive.
 Text is cut to 5,000 characters before encoding.
 
-**Open item to check first during implementation:** whether DeepL accepts `auto`
-as the source in the URL fragment. If it does not, use the language detected by
-`NLLanguageRecognizer` as the DeepL source. If detection fails, fall back to
-`auto` anyway and let the page handle it.
+DeepL source: checked by hand on 2026-11-16, DeepL shows nothing when the
+source is `auto`. It does correct a wrong source on its own. So the source is
+the language detected by `NLLanguageRecognizer`, or `en` when detection fails.
 
 ## Mobile layout
 
@@ -141,21 +153,27 @@ runs fully on device.
 
 Unit tests (XCTest, no mocks):
 
-- `EngineURL`: correct URLs per engine and language, percent-encoding of special
-  characters (`?`, `&`, `#`, `/`, new lines, emoji), truncation at 5,000.
+- `TargetLanguage`: lookup by ID, engines per language, matching system
+  languages by script and region.
+- `EngineURL`: correct URLs per engine and language, no URL when the engine
+  lacks the language, DeepL source detection and `en` fallback,
+  percent-encoding of special characters (`?`, `&`, `#`, `/`, new lines,
+  emoji), truncation at 5,000.
 - `DoubleCopyDetector`: same text within 0.5 s fires, same text after 0.5 s does
   not, different text does not, empty and whitespace-only do not, a third quick
   copy after a fire does not.
 - `Settings`: defaults, save and load, using a dedicated `UserDefaults` suite
   that is removed after each test.
-- `TranslationStore`: a new text resets loaded tabs and sets the preferred tab;
-  reopening keeps text, active tab and loaded tabs.
+- `TranslationStore`: a new text resets loaded tabs and sets the preferred tab
+  (or the first available one); reopening keeps text, active tab and loaded
+  tabs; the target is kept per text.
 
 Manual checks:
 
 - Cmd+C twice in Safari, Notes, and VS Code opens the popover.
 - Both web tabs show the mobile layout.
-- DeepL `auto` URL behaviour (see the open item).
+- DeepL shows translations for English and non-English text.
+- Tabs hide for targets an engine lacks.
 - Apple language pack download prompt appears for a missing pair.
 - Clicking the icon after closing reopens the last translation.
 
