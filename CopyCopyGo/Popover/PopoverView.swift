@@ -30,6 +30,8 @@ struct PopoverView: View {
             }
             .pickerStyle(.segmented)
             .labelsHidden()
+            // The segmented control keeps stale segment widths when the segment count changes.
+            .id(store.availableEngines)
 
             Button {
                 isShowingSettings = true
