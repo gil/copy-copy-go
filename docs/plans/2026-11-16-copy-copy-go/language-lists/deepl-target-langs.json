@@ -1,0 +1,478 @@
+[
+  {
+    "code": "ace",
+    "lang": "Acehnese"
+  },
+  {
+    "code": "af",
+    "lang": "Afrikaans"
+  },
+  {
+    "code": "sq",
+    "lang": "Albanian"
+  },
+  {
+    "code": "ar",
+    "lang": "Arabic"
+  },
+  {
+    "code": "an",
+    "lang": "Aragonese"
+  },
+  {
+    "code": "hy",
+    "lang": "Armenian"
+  },
+  {
+    "code": "as",
+    "lang": "Assamese"
+  },
+  {
+    "code": "ay",
+    "lang": "Aymara"
+  },
+  {
+    "code": "az",
+    "lang": "Azerbaijani"
+  },
+  {
+    "code": "ba",
+    "lang": "Bashkir"
+  },
+  {
+    "code": "eu",
+    "lang": "Basque"
+  },
+  {
+    "code": "be",
+    "lang": "Belarusian"
+  },
+  {
+    "code": "bn",
+    "lang": "Bengali"
+  },
+  {
+    "code": "bho",
+    "lang": "Bhojpuri"
+  },
+  {
+    "code": "bs",
+    "lang": "Bosnian"
+  },
+  {
+    "code": "br",
+    "lang": "Breton"
+  },
+  {
+    "code": "bg",
+    "lang": "Bulgarian"
+  },
+  {
+    "code": "my",
+    "lang": "Burmese"
+  },
+  {
+    "code": "yue",
+    "lang": "Cantonese"
+  },
+  {
+    "code": "ca",
+    "lang": "Catalan"
+  },
+  {
+    "code": "ceb",
+    "lang": "Cebuano"
+  },
+  {
+    "code": "zh-Hans",
+    "lang": "Chinese (simplified)"
+  },
+  {
+    "code": "zh-Hant",
+    "lang": "Chinese (traditional)"
+  },
+  {
+    "code": "hr",
+    "lang": "Croatian"
+  },
+  {
+    "code": "cs",
+    "lang": "Czech"
+  },
+  {
+    "code": "da",
+    "lang": "Danish"
+  },
+  {
+    "code": "prs",
+    "lang": "Dari"
+  },
+  {
+    "code": "nl",
+    "lang": "Dutch"
+  },
+  {
+    "code": "en-US",
+    "lang": "English (American)"
+  },
+  {
+    "code": "en-GB",
+    "lang": "English (British)"
+  },
+  {
+    "code": "eo",
+    "lang": "Esperanto"
+  },
+  {
+    "code": "et",
+    "lang": "Estonian"
+  },
+  {
+    "code": "fi",
+    "lang": "Finnish"
+  },
+  {
+    "code": "fr-FR",
+    "lang": "French"
+  },
+  {
+    "code": "fr-CA",
+    "lang": "French (Canadian)"
+  },
+  {
+    "code": "gl",
+    "lang": "Galician"
+  },
+  {
+    "code": "ka",
+    "lang": "Georgian"
+  },
+  {
+    "code": "de-DE",
+    "lang": "German"
+  },
+  {
+    "code": "de-CH",
+    "lang": "German (Switzerland)"
+  },
+  {
+    "code": "el",
+    "lang": "Greek"
+  },
+  {
+    "code": "gn",
+    "lang": "Guarani"
+  },
+  {
+    "code": "gu",
+    "lang": "Gujarati"
+  },
+  {
+    "code": "ht",
+    "lang": "Haitian Creole"
+  },
+  {
+    "code": "ha",
+    "lang": "Hausa"
+  },
+  {
+    "code": "he",
+    "lang": "Hebrew"
+  },
+  {
+    "code": "hi",
+    "lang": "Hindi"
+  },
+  {
+    "code": "hu",
+    "lang": "Hungarian"
+  },
+  {
+    "code": "is",
+    "lang": "Icelandic"
+  },
+  {
+    "code": "ig",
+    "lang": "Igbo"
+  },
+  {
+    "code": "id",
+    "lang": "Indonesian"
+  },
+  {
+    "code": "ga",
+    "lang": "Irish"
+  },
+  {
+    "code": "it",
+    "lang": "Italian"
+  },
+  {
+    "code": "ja",
+    "lang": "Japanese"
+  },
+  {
+    "code": "jv",
+    "lang": "Javanese"
+  },
+  {
+    "code": "pam",
+    "lang": "Kapampangan"
+  },
+  {
+    "code": "kk",
+    "lang": "Kazakh"
+  },
+  {
+    "code": "gom",
+    "lang": "Konkani"
+  },
+  {
+    "code": "ko",
+    "lang": "Korean"
+  },
+  {
+    "code": "kmr",
+    "lang": "Kurdish (Kurmanji)"
+  },
+  {
+    "code": "ckb",
+    "lang": "Kurdish (Sorani)"
+  },
+  {
+    "code": "ky",
+    "lang": "Kyrgyz"
+  },
+  {
+    "code": "la",
+    "lang": "Latin"
+  },
+  {
+    "code": "lv",
+    "lang": "Latvian"
+  },
+  {
+    "code": "ln",
+    "lang": "Lingala"
+  },
+  {
+    "code": "lt",
+    "lang": "Lithuanian"
+  },
+  {
+    "code": "lmo",
+    "lang": "Lombard"
+  },
+  {
+    "code": "lb",
+    "lang": "Luxembourgish"
+  },
+  {
+    "code": "mk",
+    "lang": "Macedonian"
+  },
+  {
+    "code": "mai",
+    "lang": "Maithili"
+  },
+  {
+    "code": "mg",
+    "lang": "Malagasy"
+  },
+  {
+    "code": "ms",
+    "lang": "Malay"
+  },
+  {
+    "code": "ml",
+    "lang": "Malayalam"
+  },
+  {
+    "code": "mt",
+    "lang": "Maltese"
+  },
+  {
+    "code": "mi",
+    "lang": "Maori"
+  },
+  {
+    "code": "mr",
+    "lang": "Marathi"
+  },
+  {
+    "code": "mn",
+    "lang": "Mongolian"
+  },
+  {
+    "code": "ne",
+    "lang": "Nepali"
+  },
+  {
+    "code": "nb",
+    "lang": "Norwegian (bokmål)"
+  },
+  {
+    "code": "oc",
+    "lang": "Occitan"
+  },
+  {
+    "code": "om",
+    "lang": "Oromo"
+  },
+  {
+    "code": "pag",
+    "lang": "Pangasinan"
+  },
+  {
+    "code": "ps",
+    "lang": "Pashto"
+  },
+  {
+    "code": "fa",
+    "lang": "Persian"
+  },
+  {
+    "code": "pl",
+    "lang": "Polish"
+  },
+  {
+    "code": "pt-PT",
+    "lang": "Portuguese"
+  },
+  {
+    "code": "pt-BR",
+    "lang": "Portuguese (Brazilian)"
+  },
+  {
+    "code": "pa",
+    "lang": "Punjabi"
+  },
+  {
+    "code": "qu",
+    "lang": "Quechua"
+  },
+  {
+    "code": "ro",
+    "lang": "Romanian"
+  },
+  {
+    "code": "ru",
+    "lang": "Russian"
+  },
+  {
+    "code": "sa",
+    "lang": "Sanskrit"
+  },
+  {
+    "code": "sr",
+    "lang": "Serbian"
+  },
+  {
+    "code": "st",
+    "lang": "Sesotho"
+  },
+  {
+    "code": "scn",
+    "lang": "Sicilian"
+  },
+  {
+    "code": "sk",
+    "lang": "Slovak"
+  },
+  {
+    "code": "sl",
+    "lang": "Slovenian"
+  },
+  {
+    "code": "es-ES",
+    "lang": "Spanish"
+  },
+  {
+    "code": "es-419",
+    "lang": "Spanish (Latin American)"
+  },
+  {
+    "code": "su",
+    "lang": "Sundanese"
+  },
+  {
+    "code": "sw",
+    "lang": "Swahili"
+  },
+  {
+    "code": "sv",
+    "lang": "Swedish"
+  },
+  {
+    "code": "tl",
+    "lang": "Tagalog"
+  },
+  {
+    "code": "tg",
+    "lang": "Tajik"
+  },
+  {
+    "code": "ta",
+    "lang": "Tamil"
+  },
+  {
+    "code": "tt",
+    "lang": "Tatar"
+  },
+  {
+    "code": "te",
+    "lang": "Telugu"
+  },
+  {
+    "code": "ts",
+    "lang": "Tsonga"
+  },
+  {
+    "code": "tn",
+    "lang": "Tswana"
+  },
+  {
+    "code": "tr",
+    "lang": "Turkish"
+  },
+  {
+    "code": "tk",
+    "lang": "Turkmen"
+  },
+  {
+    "code": "uk",
+    "lang": "Ukrainian"
+  },
+  {
+    "code": "ur",
+    "lang": "Urdu"
+  },
+  {
+    "code": "uz",
+    "lang": "Uzbek"
+  },
+  {
+    "code": "vi",
+    "lang": "Vietnamese"
+  },
+  {
+    "code": "cy",
+    "lang": "Welsh"
+  },
+  {
+    "code": "wo",
+    "lang": "Wolof"
+  },
+  {
+    "code": "xh",
+    "lang": "Xhosa"
+  },
+  {
+    "code": "yi",
+    "lang": "Yiddish"
+  },
+  {
+    "code": "zu",
+    "lang": "Zulu"
+  }
+]
