@@ -166,7 +166,7 @@ git add CopyCopyGo/Clipboard/DoubleCopyDetector.swift CopyCopyGoTests/DoubleCopy
 git commit -m "feat: detect double copy of the same text"
 ```
 
-- [ ] **Action 6: Implement `ClipboardWatcher`**
+- [x] **Action 6: Implement `ClipboardWatcher`**
 
 No unit test: it only glues a timer and `NSPasteboard` to the detector. It is
 checked by hand in step 5.
@@ -211,12 +211,12 @@ final class ClipboardWatcher {
 }
 ```
 
-- [ ] **Action 7: Build and run all tests**
+- [x] **Action 7: Build and run all tests**
 
 Run: `xcodegen generate`, then the build command, then the full test command from the overview.
 Expected: both exit 0, no warnings.
 
-- [ ] **Action 8: Commit**
+- [x] **Action 8: Commit**
 
 ```bash
 git add CopyCopyGo/Clipboard/ClipboardWatcher.swift
@@ -225,7 +225,7 @@ git commit -m "feat: poll the clipboard for double copies"
 
 ## Wrap-Up
 
-- [ ] Check this step off in the Steps list of `step-000-overview.md`
-- [ ] Only if something could not be finished: record it in
+- [x] Check this step off in the Steps list of `step-000-overview.md`
+- [x] Only if something could not be finished: record it in
       `step-999-leftovers.md` per the overview's Leftovers Protocol
-- [ ] Commit the check-off (and any leftovers entry), per the overview's Workflow section
+- [x] Commit the check-off (and any leftovers entry), per the overview's Workflow section
