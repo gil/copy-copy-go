@@ -81,7 +81,7 @@ With `-quiet`, a passing run prints little and exits 0. A failing run prints
 - [ ] `step-002-double-copy-detection.md`: `DoubleCopyDetector` with tests, and `ClipboardWatcher`
 - [ ] `step-003-settings-and-store.md`: `Settings` and `TranslationStore`, with tests
 - [ ] `step-004-native-tab.md`: `NativeTab` view and `NativeTranslationState`, with tests
-- [ ] `step-005-menu-bar-popover.md`: status item, popover, web tabs, settings sheet, app wiring, manual checks
+- [ ] `step-005-menu-bar-popover.md`: status item, popover, web tabs, settings sheet, quit button, app wiring, manual checks
 
 Step 001 comes first. Steps 002, 003 and 004 each depend only on 001 and can
 run in any order. Step 005 depends on all of them.

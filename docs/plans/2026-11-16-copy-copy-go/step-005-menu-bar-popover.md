@@ -46,6 +46,8 @@
 - Only the active tab loads. Other tabs load the first time they are selected.
   Loaded tabs are kept alive but hidden so switching back does not reload.
 - Settings are reached from a gear button and shown in a sheet.
+- A power button next to the gear quits the app. The app has no Dock icon and
+  no menu, so this is the only way to quit it from the UI.
 - Web tabs: `WKWebView`, `customUserAgent` set to an iPhone Safari user agent,
   error message plus a Retry button when loading fails. The default persistent
   `WKWebsiteDataStore` keeps Google's consent cookie.
@@ -182,6 +184,7 @@ struct SettingsView: View {
 `CopyCopyGo/Popover/PopoverView.swift`:
 
 ```swift
+import AppKit
 import SwiftUI
 
 struct PopoverView: View {
@@ -221,6 +224,14 @@ struct PopoverView: View {
             }
             .buttonStyle(.borderless)
             .help("Settings")
+
+            Button {
+                NSApp.terminate(nil)
+            } label: {
+                Image(systemName: "power")
+            }
+            .buttonStyle(.borderless)
+            .help("Quit Copy Copy Go")
         }
         .padding(8)
     }
@@ -364,8 +375,9 @@ and report pass or fail (AskUserQuestion, several questions per call):
 12. The macOS tab translates on device. For a language pair whose pack is not installed, Apple's download prompt appears.
 13. With Wi-Fi off, a web tab shows an error and a Retry button. Retry works once Wi-Fi is back.
 14. Google's cookie consent page, if it shows, stays accepted after relaunch.
+15. The power button next to the gear quits the app, and the menu bar icon goes away.
 
-Quit: `osascript -e 'quit app "CopyCopyGo"'`
+Quit (if check 15 has not already quit it): `osascript -e 'quit app "CopyCopyGo"'`
 
 Known risk for check 11: a sheet inside a transient `NSPopover` may close the
 popover when the sheet takes focus. If the user reports that, replace the sheet
