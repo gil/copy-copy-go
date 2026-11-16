@@ -46,7 +46,7 @@
 
 ## Actions
 
-- [ ] **Action 1: Write the failing tests**
+- [x] **Action 1: Write the failing tests**
 
 `CopyCopyGoTests/DoubleCopyDetectorTests.swift`:
 
@@ -122,12 +122,12 @@ final class DoubleCopyDetectorTests: XCTestCase {
 }
 ```
 
-- [ ] **Action 2: Run the tests to make sure they fail**
+- [x] **Action 2: Run the tests to make sure they fail**
 
 Run: `xcodegen generate`, then the test command from the overview with `-only-testing:CopyCopyGoTests/DoubleCopyDetectorTests`.
 Expected: FAIL with `cannot find 'DoubleCopyDetector' in scope`.
 
-- [ ] **Action 3: Implement `DoubleCopyDetector`**
+- [x] **Action 3: Implement `DoubleCopyDetector`**
 
 `CopyCopyGo/Clipboard/DoubleCopyDetector.swift`:
 
@@ -154,12 +154,12 @@ struct DoubleCopyDetector {
 }
 ```
 
-- [ ] **Action 4: Run the tests and make sure they pass**
+- [x] **Action 4: Run the tests and make sure they pass**
 
 Run: the test command with `-only-testing:CopyCopyGoTests/DoubleCopyDetectorTests`.
 Expected: PASS, exit 0, no warnings.
 
-- [ ] **Action 5: Commit**
+- [x] **Action 5: Commit**
 
 ```bash
 git add CopyCopyGo/Clipboard/DoubleCopyDetector.swift CopyCopyGoTests/DoubleCopyDetectorTests.swift
