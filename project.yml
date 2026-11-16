@@ -19,6 +19,7 @@ targets:
       base:
         PRODUCT_NAME: CopyCopyGo
         PRODUCT_BUNDLE_IDENTIFIER: net.andregil.CopyCopyGo
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         INFOPLIST_KEY_LSUIElement: YES
         INFOPLIST_KEY_CFBundleDisplayName: Copy Copy Go
         MARKETING_VERSION: "1.0"
