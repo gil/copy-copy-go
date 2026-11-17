@@ -1,8 +1,10 @@
+import ServiceManagement
 import SwiftUI
 
 struct SettingsView: View {
     @Bindable var settings: Settings
     @Environment(\.dismiss) private var dismiss
+    @State private var opensAtLogin = SMAppService.mainApp.status == .enabled
 
     var body: some View {
         Form {
@@ -21,6 +23,7 @@ struct SettingsView: View {
                     Text(size.title).tag(size)
                 }
             }
+            Toggle("Open at login", isOn: Binding(get: { opensAtLogin }, set: setOpensAtLogin))
         }
         .formStyle(.grouped)
         .frame(width: 320)
@@ -29,5 +32,14 @@ struct SettingsView: View {
                 Button("Done") { dismiss() }
             }
         }
+    }
+
+    private func setOpensAtLogin(_ enabled: Bool) {
+        if enabled {
+            try? SMAppService.mainApp.register()
+        } else {
+            try? SMAppService.mainApp.unregister()
+        }
+        opensAtLogin = SMAppService.mainApp.status == .enabled
     }
 }
