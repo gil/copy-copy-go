@@ -23,7 +23,7 @@ struct SettingsView: View {
                     Text(size.title).tag(size)
                 }
             }
-            Toggle("Open at login", isOn: Binding(get: { opensAtLogin }, set: setOpensAtLogin))
+            Toggle("Open at login", isOn: Binding(get: { opensAtLogin }, set: { setOpensAtLogin($0) }))
         }
         .formStyle(.grouped)
         .frame(width: 320)
