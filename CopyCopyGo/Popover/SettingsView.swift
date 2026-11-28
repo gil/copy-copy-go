@@ -24,6 +24,7 @@ struct SettingsView: View {
                 }
             }
             Toggle("Open at login", isOn: Binding(get: { opensAtLogin }, set: { setOpensAtLogin($0) }))
+            LabeledContent("Version", value: appVersion)
         }
         .formStyle(.grouped)
         .frame(width: 320)
@@ -32,6 +33,10 @@ struct SettingsView: View {
                 Button("Done") { dismiss() }
             }
         }
+    }
+
+    private var appVersion: String {
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?"
     }
 
     private func setOpensAtLogin(_ enabled: Bool) {

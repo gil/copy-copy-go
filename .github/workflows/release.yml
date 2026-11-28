@@ -10,6 +10,8 @@ permissions:
 jobs:
   release:
     runs-on: macos-26
+    env:
+      DMG: CopyCopyGo-${{ github.ref_name }}.dmg
     steps:
       - uses: actions/checkout@v4
 
@@ -21,17 +23,16 @@ jobs:
           xcodegen generate
           xcodebuild -project CopyCopyGo.xcodeproj -scheme CopyCopyGo \
             -configuration Release -destination 'platform=macOS' \
-            -derivedDataPath build -quiet \
-            MARKETING_VERSION="${GITHUB_REF_NAME#v}" build
+            -derivedDataPath build -quiet build
 
       - name: Create DMG
         run: |
           mkdir dmg
           cp -R build/Build/Products/Release/CopyCopyGo.app dmg/
           ln -s /Applications dmg/Applications
-          hdiutil create -volname "Copy Copy Go" -srcfolder dmg -ov -format UDZO "CopyCopyGo-${GITHUB_REF_NAME}.dmg"
+          hdiutil create -volname "Copy Copy Go" -srcfolder dmg -ov -format UDZO "$DMG"
 
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" "CopyCopyGo-${GITHUB_REF_NAME}.dmg" --generate-notes
+        run: gh release create "$GITHUB_REF_NAME" "$DMG" --generate-notes
