@@ -31,6 +31,7 @@ struct PopoverView: View {
             .labelsHidden()
             // The segmented control keeps stale segment widths when the segment count changes.
             .id(store.availableEngines)
+            .background(engineShortcuts)
 
             Button(action: onCaptureScreen) {
                 Image(systemName: "text.viewfinder")
@@ -55,6 +56,14 @@ struct PopoverView: View {
             .help("Quit Copy Copy Go")
         }
         .padding(8)
+    }
+
+    private var engineShortcuts: some View {
+        ForEach(Array(store.availableEngines.enumerated()), id: \.element) { index, engine in
+            Button(engine.title) { store.activeEngine = engine }
+                .keyboardShortcut(KeyEquivalent(Character(String(index + 1))), modifiers: .command)
+                .hidden()
+        }
     }
 
     @ViewBuilder
